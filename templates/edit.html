@@ -1,0 +1,76 @@
+{% extends 'base.html' %} {% block content %}
+
+<h2 class="mb-4 text-center">✏️ Edit Post</h2>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input
+              type="text"
+              class="form-control"
+              name="title"
+              value="{{ post.title }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Content</label>
+            <textarea class="form-control" name="content" rows="7" required>
+{{ post.content }}</textarea
+            >
+          </div>
+
+          {% if post.image_filename %}
+          <div class="mb-3">
+            <label class="form-label">Current Image</label><br />
+            <img
+              src="{{ url_for('static', filename='uploads/' + post.image_filename) }}"
+              alt="Current Image"
+              class="img-fluid rounded shadow-sm mb-2"
+              style="max-height: 200px"
+            />
+          </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">Upload New Image (optional)</label>
+            <input type="file" class="form-control" name="image" accept="image/*" onchange="previewEditImage(event)" />
+            <div class="mt-2 d-none" id="newImagePreviewWrap">
+              <div class="ratio ratio-16x9">
+                <img id="newImagePreview" class="img-fluid object-fit-cover rounded" alt="New image preview" />
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary"
+              >Cancel</a
+            >
+            <button type="submit" class="btn btn-primary">
+              ✅ Update Post
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function previewEditImage(e) {
+    const file = e.target.files && e.target.files[0];
+    const wrap = document.getElementById('newImagePreviewWrap');
+    const img = document.getElementById('newImagePreview');
+    if (!file) { wrap.classList.add('d-none'); return; }
+    const url = URL.createObjectURL(file);
+    img.src = url;
+    wrap.classList.remove('d-none');
+  }
+</script>
+
+{% endblock %}

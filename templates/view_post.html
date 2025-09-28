@@ -1,0 +1,59 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container mt-2">
+  {% if post.image_filename %}
+  <div class="mb-4">
+    <div class="ratio ratio-21x9">
+      <img
+        src="{{ url_for('static', filename='uploads/' + post.image_filename) }}"
+        alt="Cover image for {{ post.title }}"
+        class="img-fluid object-fit-cover rounded"
+      />
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h1 class="fw-bold">{{ post.title }}</h1>
+      <p class="text-muted d-flex align-items-center gap-2">
+        {% if post.published_date %}
+          {{ post.published_date.strftime('%B %d, %Y') }}
+        {% else %}
+          N/A
+        {% endif %}
+        {% if post.author %}
+          · by {{ post.author }}
+          {% if author_user and author_user.avatar_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + author_user.avatar_filename) }}" alt="{{ post.author }} avatar" width="28" height="28" class="rounded-circle object-fit-cover" />
+          {% endif %}
+        {% endif %}
+      </p>
+
+      <article class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div style="white-space: pre-line; line-height: 1.8; font-size: 1.05rem;">
+            {{ post.content }}
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          {% if current_user and post.author == current_user %}
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('edit', post_id=post.id) }}" class="btn btn-warning flex-fill">✏️ Edit</a>
+              <a href="{{ url_for('delete', post_id=post.id) }}" class="btn btn-outline-danger flex-fill" onclick="return confirm('Delete this post?')">🗑️ Delete</a>
+            </div>
+          {% else %}
+            <div class="text-muted small mb-2">Log in as the author to edit or delete.</div>
+          {% endif %}
+          <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100 mt-2">← Back to Blog</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

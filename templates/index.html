@@ -1,0 +1,52 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="py-2 text-center">
+  <h1 class="fw-bold mb-1">Latest Posts</h1>
+  <p class="text-muted">Fresh stories, tips and insights.</p>
+  <hr class="w-25 mx-auto opacity-50" />
+</div>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  {% for post in posts %}
+  <div class="col">
+    <div class="card h-100">
+      {% if post.image_filename %}
+      <div class="ratio ratio-16x9">
+        <img
+          src="{{ url_for('static', filename='uploads/' + post.image_filename) }}"
+          alt="Cover image for {{ post.title }}"
+          class="img-fluid object-fit-cover rounded-top"
+        />
+      </div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title mb-2 text-truncate">{{ post.title }}</h5>
+        <p class="card-text text-muted" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+          {{ post.content }}
+        </p>
+        <div class="mt-auto d-flex align-items-center justify-content-between">
+          <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-primary btn-sm">Read More</a>
+          <small class="text-muted">
+            {% if post.published_date %}
+              {{ post.published_date.strftime('%b %d, %Y') }}
+            {% else %}
+              N/A
+            {% endif %}
+          </small>
+        </div>
+        {% if post.author %}
+        <div class="d-flex align-items-center gap-2 mt-2">
+          {% set au = authors_map.get(post.author) if authors_map else None %}
+          {% if au and au.avatar_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + au.avatar_filename) }}" alt="{{ post.author }} avatar" width="28" height="28" class="rounded-circle object-fit-cover" />
+          {% endif %}
+          <small class="text-muted">by {{ post.author }}</small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
